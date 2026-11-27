@@ -443,9 +443,11 @@ text(s, 7.15, 2.55, 5.4, 1.6, [{"t": "myasthenia gravis  →  MUSK gene  →  ne
                                  "size": 12, "color": MUTED}])
 card(s, 6.95, 4.4, 5.75, 2.35, fill=TINT2)
 text(s, 7.15, 4.5, 5.4, 0.45, [{"t": "Live demo (laptop GPU)", "size": 15, "bold": True, "color": RUST}])
-text(s, 7.15, 4.95, 5.5, 1.8, [{"t": "python -m bpp.score --run <run> --out scores.npz", "size": 11.5, "font": "Courier New"},
-                               {"t": "python -m bpp.explain --run <run> --out paths.json", "size": 11.5, "font": "Courier New"},
-                               {"t": "Scoring reproduces the Kaggle top-10 lists on the laptop (17 of 18; one exact tie).",
+text(s, 7.15, 4.95, 5.5, 1.8, [{"t": "python -m bpp.demo", "size": 10.5, "font": "Courier New", "space": 0},
+                               {"t": "  --disease \"Myasthenia Gravis\" --explain Pyridostigmine", "size": 10.5,
+                                "font": "Courier New"},
+                               {"t": "Ranks all 7,957 drugs and prints the explanation path in about 10 s. Laptop "
+                                     "scoring reproduces the Kaggle top-10 lists (17 of 18; one exact tie).",
                                 "size": 12, "color": MUTED}])
 notes(s, "Show the ranked list and one explanation path. Training itself runs on Kaggle (2 to 4 hours per model), "
          "so the live part is scoring and explanation with a saved checkpoint.")
@@ -468,13 +470,8 @@ text(s, 8.5, 1.95, 4.25, 4.8, [
      "size": 13, "space": 10},
     {"t": "Environment", "size": 16, "bold": True, "color": RUST, "space": 4},
     {"t": "Laptop (RTX 3050) for build, tests, analysis; Kaggle 2 x T4 for training.", "size": 13, "space": 10},
-    {"t": "Team roles", "size": 16, "bold": True, "color": RUST, "space": 4},
-    {"t": "[Fill in each member's testing role]", "size": 13},
     {"t": "Drawback", "size": 16, "bold": True, "color": RUST, "space": 4},
     {"t": "Small rare-disease sets give low statistical power.", "size": 13}])
-for sh in s.shapes:
-    if sh.has_text_frame and "[Fill in each member" in sh.text_frame.text:
-        sh.name = "TODO_team_roles"
 notes(s, "Every downloaded Kaggle result was verified against the repository code and logs before use.")
 
 # 11. Results 1: accuracy

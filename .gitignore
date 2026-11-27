@@ -95,3 +95,7 @@ checkpoints/best_model_v2.pt
 outputs/paper/ieee_access/*.pfb
 outputs/paper/ieee_access/*.tfm
 outputs/paper/BioPathNet++_IEEEAccess_source.zip
+
+# live-demo checkpoint (extracted from kaggle/bpp-runs-session1.zip) and its scratch folder: keep local
+demo/**/*.pt
+demo/**/_demo_tmp/

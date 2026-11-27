@@ -1,0 +1,25 @@
+graph: 129,375 nodes, 4,007,433 context edges, 60 relations (incl. inverse) [0.6s]
+parameters: 68,226
+
+Myasthenia Gravis: drug links hidden during training; ranking all 7,957 drugs (model main_s0, best epoch 8)
+
+Rank  Drug                               Score  In PrimeKG for this disease?
+   1  Ambenonium                          8.18  yes (known drug)
+   2  Neostigmine                         8.17  yes (known drug)
+   3  Pyridostigmine                      8.00  yes (known drug)
+   4  Distigmine                          7.76  yes (known drug)
+   5  Amifampridine                       6.41  no (candidate)
+   6  Guanidine                           6.25  no (candidate)
+   7  Prednisolone                        5.90  yes (known drug)
+   8  Triamcinolone                       5.81  no (candidate)
+   9  Hydrocortisone                      5.65  no (candidate)
+  10  Dexamethasone                       5.60  yes (known drug)
+
+Known drugs of this disease are at ranks [1, 2, 3, 4, 7, 10, 16] of 7,957.
+
+Why Pyridostigmine (rank 3)?  score = path 3.94 + prior 4.06
+  path 1: myasthenia gravis -> [disease_protein^-1] MUSK -> [disease_protein] neuromuscular junction disease -> [indication (disease->drug)] Pyridostigmine
+  path 2: myasthenia gravis -> [disease_protein^-1] HLA-DPB1 -> [disease_protein] neuromuscular junction disease -> [indication (disease->drug)] Pyridostigmine
+  path 3: myasthenia gravis -> [disease_protein^-1] CFB -> [disease_protein] neuromuscular junction disease -> [indication (disease->drug)] Pyridostigmine
+
+[10 s]
