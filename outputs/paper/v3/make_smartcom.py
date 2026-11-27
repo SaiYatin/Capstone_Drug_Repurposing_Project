@@ -44,7 +44,7 @@ body = body[:a] + (r"""\begin{figure}[H]
 # 12-column results table: upright at \scriptsize with tight columns (no landscape page, no shrinking)
 rep(r"""\begin{table*}[t]
 \centering
-\caption{Aim 2: ranking""", r"""\begin{table}[!htbp]
+\caption{Aim 2: ranking""", r"""\begin{table}[!b]
 \centering
 \caption{Aim 2: ranking""")
 # the "Set" column becomes a group-label row and the long headers take two lines, so the 11 metric columns fit
@@ -231,6 +231,90 @@ CONDENSE = [
 for old, new in CONDENSE:
     rep(old, new)
 
+# Camera-ready (accepted 27 Nov 2026, Paper ID 228): answers to the two reviews, SmartCom version only. Every fact
+# below was checked against the code (bpp/build_primekg.py strict(), bpp/splits.py), the run logs (per-seed test MRR
+# 0.494 / 0.512 / 0.497 from kaggle_session4-5 test_main_s*/results.json) and validation/explanations_main_s0.json.
+REVIEW = [
+    # R1: clarify the family-level exclusion in Sect. 3
+    (r"A held-out disease is removed with its \emph{family}: its disease--disease neighbors and, for targets, the subtypes that TxGNN's name-based grouping assigns to it.",
+     r"A held-out disease is removed with its \emph{family}: for a target, the subtypes in TxGNN's name-based grouping, plus every disease joined to the disease or these subtypes by a PrimeKG disease--disease edge. Family members keep their gene and phenotype edges, but none of their drug edges enters the message graph or serves as a label."),
+    # R2: indications vs off-label uses vs new candidates in Sect. 3
+    (r"and use ``approved'' only for regulatory approvals that we checked ourselves.",
+     r"and use ``approved'' only for regulatory approvals that we checked ourselves. A top-ranked drug with neither label is a \emph{candidate}, a hypothesis judged only by external evidence (Sect.~\ref{sec:cases})."),
+    # R2: why autoimmune sources help only when data is scarce
+    (r"On the targets, removing all autoimmune diseases changes nothing (\NoautoTargetsMrr{} vs.\ \MainTargetsMrr; $p$\,\PwilMainNoautoTargets).",
+     r"On the targets, removing all autoimmune diseases changes nothing (\NoautoTargetsMrr{} vs.\ \MainTargetsMrr; $p$\,\PwilMainNoautoTargets). "
+     r"A likely reason: with 11 training diseases, related diseases are the only route to the drug classes $E$ shares with them (mainly corticosteroids), whereas at full scale these classes are reachable through many diseases. As parameter-free $k$NN drops too, the cause lies in the labels, not the model (not tested)."),
+    # R2: stability across seeds and the prior channel's effect on it
+    (r"The prior channel does not raise the mean but cuts seed variance on the targets (sd \MainTargetsMrrSd{} vs.\ \PathsTargetsMrrSd).",
+     r"Test MRR is stable across seeds (0.494, 0.512, 0.497; validation sd \MainValidMrrSd). The prior channel does not raise the mean but cuts seed variance on the targets (sd \MainTargetsMrrSd{} vs.\ \PathsTargetsMrrSd)."),
+    # R2: more examples of biologically meaningful paths
+    (r"Gradient-based path extraction~\citep{zhu2021nbfnet} shows that amifampridine reaches MG through the related Lambert--Eaton syndrome and exposes weak links such as ciprofloxacin reaching Crohn through ``mouth disease''.",
+     r"Gradient-based path extraction~\citep{zhu2021nbfnet} gives readable reasons: the cholinesterase inhibitors reach MG through the gene \emph{MUSK} and neuromuscular-junction disease, ursodeoxycholic acid reaches PBC through the gene \emph{ABCB4} and biliary tract diseases, amifampridine reaches MG through the related Lambert--Eaton syndrome, and prednisolone reaches AIH through the class ``autoimmune disease''. Paths also expose weak links, such as ciprofloxacin reaching Crohn through ``mouth disease''."),
+    # R1: why BioPathNet++, TxGNN and KG embeddings differ
+    (r"BioPathNet was not re-run.",
+     r"BioPathNet was not re-run. The differences reflect how each model represents an unseen disease. A KG embedding learns one vector per node from its edges; without drug edges, a held-out disease's vector orders drugs only coarsely (AUROC 0.85--0.88, MRR $\leq$\KgeRotateTestMrr). TxGNN borrows embeddings of similar diseases, which separates drugs within its candidate set but also ranks drugs without indications high. \sysname needs no disease vector: it scores drugs along paths from the disease."),
+    # R1: independent KG; expert clinical assessment
+    (r"(iv) no clinician has reviewed the literature labels.",
+     r"(iv) no clinician has yet rated the candidates or the literature labels (a rating sheet is prepared); (v) all results use one KG; testing on an independent graph such as Hetionet~\citep{himmelstein2017hetionet} or DRKG~\citep{drkg2020} is future work."),
+]
+for old, new in REVIEW:
+    rep(old, new)
+
+# room for the reviewer text within 10 pages: shorter wording of facts stated elsewhere (no result removed; the
+# random-ranking values of the validation/target blocks are given by Table 2's "Random" column)
+CRC_CUTS = [
+    (r"Model: as in Fig.~\ref{fig:arch} (dimension 32, 6 layers, dropout 0.1). Training: Adam,",
+     r"Training: dimension 32, dropout 0.1, Adam,"),
+    (r"These are not comparable with the test MRR of \TestMrr{}: the test diseases are easier for every method ($k$NN \KnnTestMrr{} on test vs.\ \KnnValidMrr{} on validation).",
+     r"Test diseases are easier for every method ($k$NN \KnnTestMrr{} vs.\ \KnnValidMrr), so test and validation MRR differ."),
+    (r" Ustekinumab--Crohn is a PrimeKG label gap (approved 2016).", r""),
+    (r"Aim 2: ranking of all 7,957 drugs (metrics: Table~\ref{tab:metricdefs}). AUROC hard/deg.: against drugs indicated for autoimmune diseases / degree-matched drugs. Test: never used for model selection; seed means (\TestSeeds{} seeds; KG embeddings \KgeRotateSeeds).",
+     r"Aim 2: ranking of all 7,957 drugs (Table~\ref{tab:metricdefs}; random values there). AUROC hard/deg.: vs.\ drugs for autoimmune diseases / degree-matched drugs. Seed means (\TestSeeds{} seeds)."),
+    (r"Metrics (per disease over all 7,957 drugs, then averaged) and their value for a random ranking.",
+     r"Metrics (per disease, then averaged) and their random-ranking values."),
+    (r"Aim 1: MRR on $E$ (left) and the targets (right) by training set (95\% CIs).",
+     r"Aim 1: MRR on $E$ and the targets by training set (95\% CIs)."),
+    ("\\label{tab:related}\n\\footnotesize", "\\label{tab:related}\n\\scriptsize"),
+    (r"The need is greatest for rare diseases: only 5--7\%", r"Only 5--7\%"),
+    (r"Their gains depend strongly on dataset construction", r"Their gains depend on dataset construction"),
+    (r"and general repurposing~\citep{gao2022kgpredict", r"and repurposing~\citep{gao2022kgpredict"),
+    (r"and with one vector learned per node they degrade", r"and with one vector per node they degrade"),
+    (r"Hyperparameters were fixed in advance, not tuned.", r"Hyperparameters were not tuned."),
+    (r"each computed with the query's family excluded.", r"each excluding the query's family."),
+    (r"the loss and the graph contribute?", r"the loss and the graph add?"),
+    (r"(v)~external checks of new candidates", r"(v)~checks of new candidates"),
+    (r"loose splits overestimate repurposing accuracy", r"loose splits overestimate accuracy"),
+    (r"and under heavy class imbalance AUROC", r"and under class imbalance AUROC"),
+    (r"is not significantly worse than the listwise loss", r"is not significantly worse than listwise loss"),
+    (r"edges removes \BrgEdgeCutPct\% of edges at unchanged accuracy", r"edges removes \BrgEdgeCutPct\% of them at unchanged accuracy"),
+    (r"and use ``approved'' only for regulatory approvals that we checked ourselves.",
+     r"and ``approved'' only for regulatory approvals we checked."),
+    (r"PrimeKG lists every edge in both directions (8,100,498 rows); we keep one direction per relation, drop duplicates and add explicit inverses (60 relation types).",
+     r"Of PrimeKG's 8,100,498 rows (each edge listed both ways) we keep one direction per relation, without duplicates, plus explicit inverses (60 relation types)."),
+    (r", and prednisolone reaches AIH through the class ``autoimmune disease''. Paths also expose", r". Paths also expose"),
+    (r"amifampridine reaches MG through the related Lambert--Eaton syndrome.", r"and amifampridine reaches MG through the related Lambert--Eaton syndrome."),
+    (r"the cholinesterase inhibitors reach MG through the gene \emph{MUSK} and neuromuscular-junction disease, ursodeoxycholic acid",
+     r"the cholinesterase inhibitors reach MG through the gene \emph{MUSK} and neuromuscular-junction disease; ursodeoxycholic acid"),
+    (r"reaches PBC through the gene \emph{ABCB4} and biliary tract diseases, and amifampridine",
+     r"reaches PBC through the gene \emph{ABCB4} and biliary tract diseases; and amifampridine"),
+]
+for old, new in CRC_CUTS:
+    rep(old, new)
+for block in ("Validation (68 diseases)", "Rare targets (6 diseases)"):
+    body, n = re.subn(r"(\\textit\{" + re.escape(block) + r"\}\}\\\\\n)Random &[^\n]*\n", r"\1", body)
+    assert n == 1, block
+
+# camera-ready: the architecture figure is pinned ([H]) right before the Method heading and does not fit on the page
+# that ends "Data and Protocol", which left ~10 empty lines there. The evaluation protocol belongs to that section, so
+# the Evaluation paragraph moves to its end (same text), filling that gap instead of lengthening the Method section.
+a = body.index(r"\textbf{Evaluation.}")
+b = body.index("\n\n", a) + 2
+evalpar = body[a:b]
+body = body[:a] + body[b:]
+f = body.index(r"\begin{figure}[H]")
+body = body[:f] + evalpar + "\n" + body[f:]
+
 # Fig. 2 (transfer curve) and Table 2 (metric definitions) are both narrow: set them side by side in one float, placed
 # right after the Aim 1 paragraph that cites Fig. 2 (Table 2 is cited earlier, in Evaluation), so with flafter both
 # print after their first mention and Fig. 2 stays next to Aim 1. It is a `table` float, so Table 2 keeps its number
@@ -284,7 +368,7 @@ _tab4 = "\n".join([r"\begin{tabular}{lccc@{\hspace{14pt}}lccc}", r"\toprule",
 # top of a page only: as a bottom float it left a gap on its page (the next section heading did not fit under it)
 rep(r"""\begin{table}[tb]
 \centering
-\caption{Evidence""", r"""\begin{table}[t]
+\caption{Evidence""", r"""\begin{table}[tb]
 \centering
 \caption{Evidence""")
 rep(r"""\label{tab:validation}
@@ -299,7 +383,7 @@ rep(r"""\label{tab:validation}
 for old, new in ((r"\subsection{Aim 1: transfer to rare autoimmune diseases}", r"\subsection{Aim 1: Transfer to Rare Autoimmune Diseases}"),
                  (r"\subsection{Aim 2: accuracy on unseen diseases}", r"\subsection{Aim 2: Accuracy on Unseen Diseases}"),
                  (r"\subsection{Aim 3: what each component contributes}", r"\subsection{Aim 3: Contribution of Each Component}"),
-                 (r"\subsection{Case studies and validation}", r"\subsection{Case Studies and Validation}")):
+                 (r"\subsection{Case studies and validation}", r"\subsection{Case Studies and Validation}\label{sec:cases}")):
     rep(old, new)
 
 # acknowledgment: run-in heading, not a numbered section
@@ -308,10 +392,11 @@ body = body.replace(ack, "\\paragraph{Acknowledgments.} Generative AI tools (Ant
                          "analysis, and drafting and editing of the text; the authors designed the study, ran all "
                          "experiments and verified every result against the run logs.\n\n")
 
-ABSTRACT = r"""Rare autoimmune diseases have few approved drugs, so drug repurposing must rank candidates for diseases whose treatments were never seen in training. This zero-shot setting is studied with \sysname, a BioPathNet-style path-based graph neural network with a channel of four leakage-free prior features, on the PrimeKG knowledge graph. A strict protocol holds out each test disease together with its related diseases and ranks all 7,957 drugs. On 68 unseen test diseases, a known indication appears in the top ten for \TabModelTestAnyTen\% of diseases, against \TabKnnTestAnyTen\% for the best baseline and \RandExpAnyTenTest\% by chance, and the mean reciprocal rank is significantly higher than the baseline's (\TestMrr{} vs.\ \KnnTestMrr). When training data are scarce, data-rich autoimmune diseases transfer better than label-matched non-autoimmune diseases; with the full graph they lower accuracy. Ablations show that path reasoning carries the accuracy, while the prior channel mainly stabilizes training across seeds. Registered clinical trials test \ValTrialTestedModel\% of the new candidates, against \ValTrialTestedPop\% of popular drugs. The output is a ranked list of hypotheses for expert review, not treatment advice."""
+ABSTRACT = r"""Rare autoimmune diseases have few approved drugs, so repurposing must rank candidates for diseases whose treatments were never seen in training. \sysname, a BioPathNet-style path-based graph neural network with four leakage-free prior features, is evaluated on the PrimeKG knowledge graph under a strict protocol that holds out each test disease with its related diseases and ranks all 7,957 drugs. On 68 unseen test diseases, a known indication appears in the top ten for \TabModelTestAnyTen\% of diseases, against \TabKnnTestAnyTen\% for the best baseline and \RandExpAnyTenTest\% by chance, and the mean reciprocal rank is significantly higher (\TestMrr{} vs.\ \KnnTestMrr). With scarce training data, data-rich autoimmune diseases transfer better than label-matched non-autoimmune diseases; with the full graph they lower accuracy. Path reasoning carries the accuracy, while the prior channel stabilizes training across seeds. Registered clinical trials test \ValTrialTestedModel\% of the new candidates, against \ValTrialTestedPop\% of popular drugs. The output is a ranked list of hypotheses for expert review, not treatment advice."""
 
 HEAD = r"""% SmartCom 2027 (Springer LNNS) version -- GENERATED by make_smartcom.py from bpp_v3_conf.tex; edit that file, then rerun.
-\documentclass{svproc}
+% camera-ready: A4 as in Springer's sample paper; no page numbers or running heads (SmartCom CRC rule A.1)
+\documentclass[a4paper,norunningheads]{svproc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}

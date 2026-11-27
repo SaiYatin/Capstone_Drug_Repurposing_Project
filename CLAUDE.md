@@ -37,6 +37,7 @@ Keep implemented vs planned clearly separate. Run tests before claiming anything
 | Paper rewrite (conference + journal) | **FINAL DRAFTS 19 Oct**: title/authors set, 3 aims, metrics table, validation section (V1–V8). Not compiled — upload `outputs/paper/v3_latest.zip` to Overleaf |
 | Mentor revisions (conf paper) | **DONE 5 Nov** — see "Mentor revisions" below; page count unmeasured |
 | Analysis/figures | `python -m bpp.analyze` → summary.json + `outputs/paper/v3/generated/` (all paper numbers/tables as macros); `python -m bpp.figures` → `outputs/paper/v3/figures/` |
+| SmartCom 2027 (Paper 228) | **ACCEPTED 27 Nov** (2 reviews, both accept). CRC built 27 Nov: `outputs/paper/smartcom2027/228-SmartCom 2027.zip` (+ folder; tex = `228-SmartCom_2027.tex`, no space). All 8 reviewer points answered via `REVIEW` list in make_smartcom.py (SmartCom only; conf/journal untouched); `CRC_CUTS` + Evaluation paragraph moved to Sect. 3 keep it at 10 pp (A4, `norunningheads` = no page numbers/heads). Map: `outputs/paper/smartcom2027/CRC_reviewer_responses.md`. User must register/pay + email zip with transaction ref by **3 Dec 2026** |
 | Reviewer/panel explainer | Claude Doc "BioPathNet++ — Results Explained & Reviewer Q&A": https://claude.ai/code/artifact/5c6b4b6b-abb7-4065-b185-22ecfb0ab894 |
 | Old paper `outputs/paper/main.tex`, `main_2page.tex` | CONTAIN FALSE CLAIMS — superseded by v3, do not use |
 
